@@ -5,34 +5,38 @@ The purpose of this repository is to demonstrate different types of leaks common
 # MVP Architecture 
 Model View Presenter is a design paradigm that encourages separation of business logic from view (or some might say even more specifically: Android and Java code).  There are many considerations to take into account but none is more important in Android development than the Android View Lifecycle.
 
-## Model - Contains information to be displayed by the view
+## Model 
+Contains information to be displayed by the view.
 - POJO/PODO, contains no logic.
 
-## View - Activity/Fragment - Provides Context which allows us to interact with the UI layer
-- In MVP the `View` is an interface .
+## View - Activity/Fragment
+Provides Context which allows us to interact with the UI layer.
+- In the Android implementation of MVP the `View` is an interface .
 - It is implemented by the `Activity` or `Fragment`.
 - Attached to the `Presenter` so that it can execute changes to the view state.
 
-## Presenter - Aware of how to do perform work and display results 
+## Presenter 
+Aware of how to do perform work (via Interactor) and display results (via callback to View).
 - Presenter is passed a ViewInterface that is implemented in the Fragment.
 - Presenter has view declared as either `val` or `var`.
 - As such, `Presenter.destory()` either nulls the view or does not. 
 
-## Interactor - Encapsulates the logic that performs some work
+## Interactor 
+Encapsulates the logic that performs some work.
 - Does work and notifies the caller via specified interface
 - Generally unaware of the concurrency details around notifying the caller. 
 - `Interactor.destroy()` should apply only to its domain but not guaranteed to work "as expected" either.
 - The interactor may also interact with libraries which have unknown behavior. Therefore, the responsibility of not leaking the view is out of scope for this type of object, i.e. it is not concerned with de-referencing the view.
 
 # What is a memory leak?
-Basically, a memory leak is caused by an object node that is tied up by a worker thread while also having a strong reference to some other object node, or its references, and so on.  Those objects with strong referents are not marked for collection until they are finished executing, or their referents are no longer running on the active heap. When Garbage collection is executed by the JVM those memory addresses which are marked for collection are reallocated, and those which are not remain allocated as they were originally.
+Basically, a memory leak is caused by an object node that is tied up by a worker thread while also having a strong reference to some other object node, or its references, and so on...  Those objects with strong referents are not marked for collection until they are finished executing, or their referents are no longer running on the active heap. When Garbage collection is executed by the JVM those memory addresses which are marked for collection are reallocated, and those which are not remain allocated as they were originally.
 
 This is problematic for Android Views because there is no (automatic/easy) way to tell whether or not `FragmentB` should be the `FragmentB` from 2 minutes ago or `FragmentB` from 20 seconds ago, or if it should create a new `FragmentB`.  Its default is generally to create a new `FragmentB`, so if `FragmentB` spawns work that runs forever, and that work somehow has a reference to `FragmentB`, then that instance of `FragmentB` will never be deallocated **_if_** we don't deallocate it manually; this is where memory leaks thrive.
 
 With respect to this project, the lifecycle is important because there may be times when a process outlives the view that created it. If good architectural practices are not followed when coding these types of use-cases, we may encounter a memory leak.
 
 ## Memory Leak Components
-Below are some components of MVP that might present the opportuinity to leak memory.
+Below are some components of MVP that might present the opportunity to leak memory.
 
 ### Interactor 
 Can cause a leak in a few different ways. Ultimately, the mechanism that enables the Interactor to leak comes down to the `Presenter` implementation and how it interacts with the view during its lifecycle. Not all leaks can be avoided by the presenter (see library leaks), but it should always be first line of defense. 
