@@ -1,8 +1,11 @@
 Welcome to the MVPMemoryLeak wiki!
 
-The purpose of this repository is to demonstrate different types of leaks common to Android MVP architecture.
 
 # MVP Architecture 
+The purpose of this repository is to demonstrate different types of leaks common to Android MVP architecture.
+It will attempt to find solutions to the causes outlined here as well. 
+Here you will also find ways to test for leaks without having to break out the profiler or stumble upon leaks manually. 
+
 ## Presenter - Aware of how to do perform work and display results 
 - Presenter is passed a ViewInterface that is implemented in the Fragment.
 - Presenter has view declared as either `val` or `var` 
