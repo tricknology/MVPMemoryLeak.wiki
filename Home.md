@@ -40,7 +40,7 @@ With respect to this project, the lifecycle is important because there may be ti
 Below are some components of MVP that might present the opportunity to leak memory.
 
 ### Presenter
-Has many opportunities to cause a leak.  Should be the first line of defense since it usually contains a reference to the view. 
+Has many opportunities to cause a leak.  Not all leaks can be avoided by the presenter (see library leaks), but it should always be first line of defense since it is the component that contains a reference to the view. 
 
 Notice the difference between these [two implementations of a Presenter](https://github.com/tricknology/MVPMemoryLeak/blob/master/app/src/main/java/com/drawingboardapps/memoryleak/mvp/base/ui/mvp/Presenter.kt):
 - `NullableViewPresenter` has a nullable reference to `view`: 
@@ -52,7 +52,7 @@ Notice the difference between these [two implementations of a Presenter](https:/
     - We shouldn't ever rely on **just** _this_ component to do what we expect (as we can see in the project)!
 
 ### Interactor 
-Can cause a leak in a few different ways but ultimately the mechanism that enables the Interactor to leak comes down to the `Presenter` implementation and how it interacts with the view during its lifecycle. Not all leaks can be avoided by the presenter (see library leaks), but it should always be first line of defense. 
+Can cause a leak in a few different ways but ultimately the mechanism that enables the Interactor to leak comes down to the `Presenter` implementation and how it interacts with the view during its lifecycle. 
 
 #### Interactor leaks via Callback
 - Work is executed on a worker thread still holds reference to enclosing object.
