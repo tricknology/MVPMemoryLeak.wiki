@@ -39,8 +39,17 @@ With respect to this project, the lifecycle is important because there may be ti
 ## Memory Leak Components
 Below are some components of MVP that might present the opportunity to leak memory.
 
+### Presenter
+Has many opportunities to cause a leak.  Should be the first line of defense since it usually contains a reference to the view. 
+
+Notice the difference between these [two implementations of a Presenter](https://github.com/tricknology/MVPMemoryLeak/blob/master/app/src/main/java/com/drawingboardapps/memoryleak/mvp/base/ui/mvp/Presenter.kt):
+- `NullableViewPresenter` has a nullable reference to `view`: 
+  - Which is nulled when the presenter's `destroy` function is [called](https://github.com/tricknology/MVPMemoryLeak/blob/master/app/src/main/java/com/drawingboardapps/memoryleak/mvp/ui/mvp/presenter/NullableViewPresenterBase.kt)
+- `FinalViewPresenter` has a final reference to `view`:
+  - Cannot be nulled when the presenter's `destroy` function is [called](https://github.com/tricknology/MVPMemoryLeak/blob/master/app/src/main/java/com/drawingboardapps/memoryleak/mvp/ui/mvp/presenter/FinalViewInPresenterBase.kt). Instead it must be dereferenced another way, generally by dereferencing some proxy(container/delegate/wrapper/etc)'s reference to the view and the presenter's reference to the proxy itself (similar to Dispoable).
+
 ### Interactor 
-Can cause a leak in a few different ways. Ultimately, the mechanism that enables the Interactor to leak comes down to the `Presenter` implementation and how it interacts with the view during its lifecycle. Not all leaks can be avoided by the presenter (see library leaks), but it should always be first line of defense. 
+Can cause a leak in a few different ways but ultimately the mechanism that enables the Interactor to leak comes down to the `Presenter` implementation and how it interacts with the view during its lifecycle. Not all leaks can be avoided by the presenter (see library leaks), but it should always be first line of defense. 
 
 #### Interactor leaks via Callback
 - Work is executed on a worker thread still holds reference to enclosing object.
