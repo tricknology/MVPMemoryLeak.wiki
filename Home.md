@@ -31,9 +31,20 @@ Interactor can cause a leak in a few different ways but ultimately it comes down
 - CompositeDisposable is used but worker thread still holds reference to enclosing object.
 
 ## Testing
-### Instrumented test
+Outlined below are two methods that can be used to test the different leak scenarios. 
+
+### Instrumented test (Using LeakCanary and FragmentScenario)
 Execute tests from `MVPMemoryLeak/app/src/androidTest/java/com/drawingboardapps/memoryleak/mvp/ui/mvp/fragment/FragmentLeakTest.kt`
-### Manually
+
+![screenshot of AndroidStudio executing instrumented test do detect memeory leak using LeakCanary](https://github.com/tricknology/MVPMemoryLeak/blob/master/screenshots/testmemoryleak.png?raw=true)
+
+LeakCanary can watch the references for us using @FailTestOnLeak annotation. 
+For that we need:
+- `testInstrumentationRunnerArgument "listener", "leakcanary.FailTestOnLeakRunListener"`
+- `androidTestImplementation "com.squareup.leakcanary:leakcanary-android-instrumentation:$leakCanaryVersion"`
+
+
+### Manually (Using LeakCanary)
 To test a leak scenario, select a leak from the list:
 
 ![screenshot of listview showing leak options](https://github.com/tricknology/MVPMemoryLeak/blob/master/screenshots/list.png?raw=true)
