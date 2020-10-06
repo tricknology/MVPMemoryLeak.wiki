@@ -1,6 +1,7 @@
 Welcome to the MVPMemoryLeak wiki!
 The purpose of this repository is to demonstrate different types of leaks common to Android MVP architecture in Android code. It will also attempt to find solutions to the causes outlined here. It also contains details on how to test for leaks without having to watch the profiler, or stumble upon them manually. 
 
+
 # MVP Architecture 
 Model View Presenter is a design paradigm that encourages separation of business logic from view (or some might say even more specifically: Android and Java code).  There are many considerations to take into account but none is more important in Android development than the Android View Lifecycle.
 
@@ -43,15 +44,15 @@ Can cause a leak in a few different ways. Ultimately, the mechanism that enables
 - Executed on a new Thread with no escape clause.
 - Runnable executed on worker thread still holds reference to enclosing object.
 
-### Interactor leaks via RX
+#### Interactor leaks via RX
 - CompositeDisposable is used but worker thread still holds reference to enclosing object.
   - `CompositeDisposable.clear()` is called but the `LambdaDisposable` themselves have implicit reference to enclosing `this` via a lambda implementation like:
   `observable.subscribe{ next: Any -> {}, error : Throwable -> {} }`
 
-## Testing
+# Testing
 Outlined below are two methods that can be used to test the different leak scenarios. 
 
-### Instrumented test (Using LeakCanary and FragmentScenario)
+## Instrumented test (Using LeakCanary and FragmentScenario)
 Execute tests from `MVPMemoryLeak/app/src/androidTest/java/com/drawingboardapps/memoryleak/mvp/ui/mvp/fragment/FragmentLeakTest.kt`
 
 ![screenshot of AndroidStudio executing instrumented test do detect memeory leak using LeakCanary](https://github.com/tricknology/MVPMemoryLeak/blob/master/screenshots/testmemoryleak.png?raw=true)
@@ -62,7 +63,7 @@ For that we need:
 - `androidTestImplementation "com.squareup.leakcanary:leakcanary-android-instrumentation:$leakCanaryVersion"`
 
 
-### Manually (Using LeakCanary)
+## Manually (Using LeakCanary)
 To test a leak scenario, select a leak from the list:
 
 ![screenshot of listview showing leak options](https://github.com/tricknology/MVPMemoryLeak/blob/master/screenshots/list.png?raw=true)
