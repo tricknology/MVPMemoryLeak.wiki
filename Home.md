@@ -129,7 +129,7 @@ Inspiration for this project drawn from:
   - [Detecting Memory Leaks In Your Instrumentation Tests Using LeakCanary](https://proandroiddev.com/detecting-memory-leaks-in-your-instrumentation-tests-using-leakcanary-1268e911d5ce)
   - [How kotlin Helps You Avoid Memory Leaks](https://proandroiddev.com/how-kotlin-helps-you-avoid-memory-leaks-e2680cf6e71e)
 
-- The (MindOrks)[https://mindorks.com] Open Source Project:
+- The [MindOrks](https://mindorks.com) Open Source Project:
   - [MVP Architecture](https://github.com/MindorksOpenSource/android-mvp-architecture)
 
 ## Components
