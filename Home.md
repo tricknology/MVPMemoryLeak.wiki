@@ -1,0 +1,25 @@
+Welcome to the MVPMemoryLeak wiki!
+
+The purpose of this repository is to demonstrate different types of leaks common to Android MVP architecture.
+
+MVP Architecture 
+Presenter - Aware of how to do work and display results 
+- Presenter is passed a ViewInterface that is implemented in the Fragment.
+- Presenter has view declared as either `val` or `var` 
+- - As such, `Presenter.destory()` either nulls the view or does not. 
+
+- Interactor performs the work
+-- Does work and notifies the caller via specified interface
+-- Generally unaware of the concurrency details around notifying the caller. 
+-- `Interactor.destroy()` should apply only to its domain but not guaranteed to work "as expected" either.
+
+Interactor can leak a few different ways:
+- Callback
+-- Work is executed on a worker thread still holds reference to enclosing object.
+
+- Runnable
+-- Executed on a new Thread with no escape clause. 
+-- Runnable executed on worker thread still holds reference to enclosing object.
+
+- RX
+-- CompositeDisposable is used but worker thread still holds reference to enclosing object.
