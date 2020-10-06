@@ -29,3 +29,13 @@ Interactor can cause a leak in a few different ways but ultimately it comes down
 
 ### RX
 - CompositeDisposable is used but worker thread still holds reference to enclosing object.
+
+##
+To test a leak scenario, select a leak from the list:
+![screenshot of listview showing leak options](image1)
+
+Press this button 5-10 times
+![screenshot of cause leak button](image2)
+
+If a leak is found it will trigger LeakCanary
+![screenshot of leakcanary catching the leak](image3)
