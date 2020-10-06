@@ -1,6 +1,7 @@
 Welcome to the MVPMemoryLeak wiki!
-The purpose of this repository is to demonstrate different types of leaks common to Android MVP architecture in Android code. It will also attempt to find solutions to the causes outlined here. It also contains details on how to test for leaks without having to watch the profiler, or stumble upon them manually. 
 
+# Purpose 
+The purpose of this repository is to demonstrate different types of leaks common to Android MVP architecture in Android code. It will also attempt to find solutions to the causes outlined here. This repository also contains details on how to test for leaks without having to watch the profiler, or stumble upon them manually. 
 
 # MVP Architecture 
 Model View Presenter is a design paradigm that encourages separation of business logic from view (or some might say even more specifically: Android and Java code).  There are many considerations to take into account but none is more important in Android development than the Android View Lifecycle.
@@ -10,7 +11,7 @@ Contains information to be displayed by the view.
 - POJO/PODO, contains no logic.
 
 ## View - Activity/Fragment
-Provides Context which allows us to interact with the UI layer.
+Provides Context which allows us to interact with the presentation layer.
 - In the Android implementation of MVP the `View` is an interface .
 - It is implemented by the `Activity` or `Fragment`.
 - Attached to the `Presenter` so that it can execute changes to the view state.
