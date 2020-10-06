@@ -30,12 +30,16 @@ Interactor can cause a leak in a few different ways but ultimately it comes down
 ### RX
 - CompositeDisposable is used but worker thread still holds reference to enclosing object.
 
-##
+## Testing
+### Instrumented test
+Execute tests from `MVPMemoryLeak/app/src/androidTest/java/com/drawingboardapps/memoryleak/mvp/ui/mvp/fragment/FragmentLeakTest.kt`
+### Manually
 To test a leak scenario, select a leak from the list:
-![screenshot of listview showing leak options](image1)
+![screenshot of listview showing leak options](https://github.com/tricknology/MVPMemoryLeak/blob/master/screenshots/list.png?raw=true)
 
 Press this button 5-10 times
-![screenshot of cause leak button](image2)
+![screenshot of cause leak button](https://github.com/tricknology/MVPMemoryLeak/blob/master/screenshots/leakbutton.png?raw=true)
 
 If a leak is found it will trigger LeakCanary
-![screenshot of leakcanary catching the leak](image3)
+![screenshot of leakcanary catching the leak](https://github.com/tricknology/MVPMemoryLeak/blob/master/screenshots/leakcanary.png?raw=true)
+![screenshot of leakcanary catching the leak](https://github.com/tricknology/MVPMemoryLeak/blob/master/screenshots/leakcanary2.png?raw=true)
