@@ -18,7 +18,8 @@ Here you will also find ways to test for leaks without having to break out the p
 - The interactor may also interact with libraries which have unknown behavior. Therefore, the responsibility of not leaking the view is out of scope for this type of object, i.e. it is not concerned with de-referencing the view.
 
 
-### - Interactor - can leak a few different ways.
+Interactor can cause a leak in a few different ways but ultimately it comes down to the Presenter implementation and how it interacts with the view during its lifecycle.
+
 #### Callback
 - Work is executed on a worker thread still holds reference to enclosing object.
 
