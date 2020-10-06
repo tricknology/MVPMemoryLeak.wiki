@@ -4,14 +4,14 @@ Welcome to the MVPMemoryLeak wiki!
 The purpose of this repository is to demonstrate different types of leaks common to Android MVP architecture in Android code. It will also attempt to find solutions to the causes outlined here. This repository also contains details on how to test for leaks without having to watch the profiler, or stumble upon them manually. 
 
 # MVP Architecture 
-Model View Presenter is a design paradigm that encourages separation of business logic from view (or some might say even more specifically: Android and Java code).  There are many considerations to take into account but none is more important in Android development than the Android View Lifecycle.
+Model View Presenter is a design paradigm that encourages separation of business logic from view (or some might say even more specifically: Android and Java code).  There are many considerations to take into account but none is more important in Android development than the [Android Activity Lifecycle](https://developer.android.com/guide/components/activities/activity-lifecycle). This project centers around [Fragments](https://developer.android.com/guide/components/fragments#Creating) as they are a bit more complex.
 
 ## Model 
 Contains information to be displayed by the view.
 - POJO/PODO, contains no logic.
 
 ## View - Activity/Fragment
-Provides Context which allows us to interact with the presentation layer.
+Provides [Context](https://developer.android.com/reference/android/content/Context) which allows us to interact with the presentation layer.
 - In the Android implementation of MVP the `View` is an interface .
 - It is implemented by the `Activity` or `Fragment`.
 - Attached to the `Presenter` so that it can execute changes to the view state.
@@ -49,10 +49,48 @@ Can cause a leak in a few different ways. Ultimately, the mechanism that enables
 - Executed on a new Thread with no escape clause.
 - Runnable executed on worker thread still holds reference to enclosing object.
 
-#### Interactor leaks via RX
-- CompositeDisposable is used but worker thread still holds reference to enclosing object.
-  - `CompositeDisposable.clear()` is called but the `LambdaDisposable` themselves have implicit reference to enclosing `this` via a lambda implementation like:
-  `observable.subscribe{ next: Any -> {}, error : Throwable -> {} }`
+#### Interactor leaks via RX ([ReactiveX/Android](https://github.com/ReactiveX/RxAndroid)) 
+- [CompositeDisposable](https://github.com/ReactiveX/RxAndroid/blob/b6dc96c80cd56d2a6b6dc6163d8f05a0c39ed557/sample-app/src/main/java/io/reactivex/rxjava3/android/samples/MainActivity.java) is used but worker thread still holds reference to enclosing object.
+  - `CompositeDisposable.clear()` is called but the `Disposable`s themselves have implicit reference to enclosing `this` via a lambda implementation.
+ 
+For example, `io.reactivex.rxjava3.internal.observers.LambdaObserver`:
+
+```
+
+    final Consumer<? super T> onNext;
+    final Consumer<? super Throwable> onError;
+    final Action onComplete;
+    final Consumer<? super Disposable> onSubscribe;
+
+    public LambdaObserver(Consumer<? super T> onNext, Consumer<? super Throwable> onError,
+            Action onComplete,
+            Consumer<? super Disposable> onSubscribe) {
+        super();
+        this.onNext = onNext;
+        this.onError = onError;
+        this.onComplete = onComplete;
+        this.onSubscribe = onSubscribe;
+    }
+
+    @Override
+    public void onSubscribe(Disposable d) {
+        if (DisposableHelper.setOnce(this, d)) {
+            try {
+                onSubscribe.accept(this);
+            } catch (Throwable ex) {
+                Exceptions.throwIfFatal(ex);
+                d.dispose();
+                onError(ex);
+            }
+        }
+    }
+
+//[...]
+
+```
+
+when used like this:  
+`observable.subscribe{ next: Any -> {}, error : Throwable -> {} }`
 
 # Testing
 Outlined below are two methods that can be used to test the different leak scenarios. 
@@ -68,17 +106,37 @@ For that we need:
 - `androidTestImplementation "com.squareup.leakcanary:leakcanary-android-instrumentation:$leakCanaryVersion"`
 
 
-## Manually (Using LeakCanary)
+## Manually (Using [LeakCanary](https://github.com/square/leakcanary)) 
 To test a leak scenario, select a leak from the list:
 
 ![screenshot of listview showing leak options](https://github.com/tricknology/MVPMemoryLeak/blob/master/screenshots/list.png?raw=true)
 
-Press this button 5-10 times:
+Press this button 5-10 times (LeakCanary will reset/ignore its ref watcher if < 5 are detected):
 
 ![screenshot of cause leak button](https://github.com/tricknology/MVPMemoryLeak/blob/master/screenshots/leakbutton.png?raw=true)
 
 If a leak is found it will trigger LeakCanary:
 
 ![screenshot of leakcanary catching the leak](https://github.com/tricknology/MVPMemoryLeak/blob/master/screenshots/leakcanary.png?raw=true)
-
 ![screenshot of leakcanary catching the leak](https://github.com/tricknology/MVPMemoryLeak/blob/master/screenshots/leakcanary2.png?raw=true)
+
+
+***
+## Shout-Outs
+Inspiration for this project drawn from:
+
+- [Marcos Holgado](http://www.marcosholgado.com/) via [ProAndroidDev](https://proandroiddev.com/) posts:
+  - [Detecting Memory Leaks In Your Instrumentation Tests Using LeakCanary](https://proandroiddev.com/detecting-memory-leaks-in-your-instrumentation-tests-using-leakcanary-1268e911d5ce)
+  - [How kotlin Helps You Avoid Memory Leaks](https://proandroiddev.com/how-kotlin-helps-you-avoid-memory-leaks-e2680cf6e71e)
+
+- The (MindOrks)[https://mindorks.com] Open Source Project:
+  - [MVP Architecture](https://github.com/MindorksOpenSource/android-mvp-architecture)
+
+## Components
+Components used in this project include (but not limited to):
+
+- Square's [LeakCanary](https://square.github.io/leakcanary/)
+
+- Android's [FragmentScenario](https://developer.android.com/training/basics/fragments/testing)
+
+- Android's [Espresso](https://developer.android.com/training/testing/espresso)
