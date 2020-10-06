@@ -48,7 +48,8 @@ Notice the difference between these [two implementations of a Presenter](https:/
 - `FinalViewPresenter` has a final reference to `view`:
   - Cannot be nulled when the presenter's `destroy` function is [called](https://github.com/tricknology/MVPMemoryLeak/blob/master/app/src/main/java/com/drawingboardapps/memoryleak/mvp/ui/mvp/presenter/FinalViewInPresenterBase.kt). 
   - Instead it must be dereferenced another way, generally by dereferencing some proxy(container/delegate/wrapper/etc)'s reference to the view and the presenter's reference to the proxy itself.
-    - Like [CompositeDisposable](https://github.com/ReactiveX/RxAndroid/blob/b6dc96c80cd56d2a6b6dc6163d8f05a0c39ed557/sample-app/src/main/java/io/reactivex/rxjava3/android/samples/MainActivity.java), but care must still be taken.  We shouldn't ever rely on just this component to do what we expect (as we can see in the project).
+    - Like [CompositeDisposable](https://github.com/ReactiveX/RxAndroid/blob/b6dc96c80cd56d2a6b6dc6163d8f05a0c39ed557/sample-app/src/main/java/io/reactivex/rxjava3/android/samples/MainActivity.java), but care must still be taken!  
+    - We shouldn't ever rely on **just** _this_ component to do what we expect (as we can see in the project)!
 
 ### Interactor 
 Can cause a leak in a few different ways but ultimately the mechanism that enables the Interactor to leak comes down to the `Presenter` implementation and how it interacts with the view during its lifecycle. Not all leaks can be avoided by the presenter (see library leaks), but it should always be first line of defense. 
